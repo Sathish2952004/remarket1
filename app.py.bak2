@@ -285,6 +285,7 @@ def accept_bid(product_id, buyer):
 
 # ---------------- Seller Dashboard ----------------
 @app.route('/seller_dashboard')
+<<<<<<< HEAD
 @login_required
 def seller_dashboard():
     username = current_user.username
@@ -318,6 +319,41 @@ def chat(buyer, seller):
     chat_messages = [m.to_template(current_user=current_user) for m in msgs]
     return render_template('chat.html', chat_messages=chat_messages, buyer=buyer, seller=seller)
 
+=======
+@login_required
+def seller_dashboard():
+    username = current_user.username
+    seller_products_q = Product.query.filter_by(seller_username=username).order_by(Product.created_at.desc()).all()
+    seller_products = [p.to_template() for p in seller_products_q]
+    total_products = len(seller_products)
+    sold_products = len([p for p in seller_products if p['sold_to']])
+    pending_bids = 0
+    for p in seller_products_q:
+        if not p.sold_to_username:
+            pending_bids += p.bids.count()
+
+    return render_template(
+        'seller_dashboard.html',
+        products=seller_products,
+        total_products=total_products,
+        sold_products=sold_products,
+        pending_bids=pending_bids
+    )
+
+# ---------------- Chat ----------------
+@app.route('/chat/<buyer>/<seller>', methods=['GET','POST'])
+@login_required
+def chat(buyer, seller):
+    a, b = ChatMessage.key_for(buyer, seller)
+    if request.method=='POST':
+        msg = request.form['message']
+        db.session.add(ChatMessage(user_a=a, user_b=b, sender=current_user.username, message=msg))
+        db.session.commit()
+    msgs = ChatMessage.query.filter_by(user_a=a, user_b=b).order_by(ChatMessage.created_at.asc()).all()
+    chat_messages = [m.to_template(current_user=current_user) for m in msgs]
+    return render_template('chat.html', chat_messages=chat_messages, buyer=buyer, seller=seller)
+
+>>>>>>> 3534d9099df86d8e3d7c90c8743165a809469239
 @app.route('/chats')
 @login_required
 def chats():
@@ -345,6 +381,7 @@ def chats():
 
     conv_list = list(conversations.values())
     return render_template('chats.html', conversations=conv_list)
+<<<<<<< HEAD
 # ---------------- Payment ----------------
 @app.route('/payment/<int:product_id>', methods=['GET','POST'])
 @login_required
@@ -513,3 +550,173 @@ if __name__ == '__main__':
             db.session.commit()
     app.run(debug=True)
 
+=======
+# ---------------- Payment ----------------
+@app.route('/payment/<int:product_id>', methods=['GET','POST'])
+@login_required
+def payment(product_id):
+    p = Product.query.get(product_id)
+    if not p:
+        return render_template('error.html', message="Product not found")
+    if current_user.username != p.sold_to_username:
+        flash("Only the winning buyer can access this page")
+        return redirect(url_for('home'))
+    # Compute the winning buyer's bid amount (highest bid placed by this buyer on this product)
+    buyer_bid = Bid.query.filter_by(product_id=p.id, buyer_username=current_user.username).order_by(Bid.amount.desc()).first()
+    winning_bid_amount = buyer_bid.amount if buyer_bid else p.price
+    if request.method == 'POST':
+        # Collect buyer info
+        buyer_name = request.form.get('buyer_name', '').strip()
+        buyer_email = request.form.get('buyer_email', '').strip()
+        buyer_phone = request.form.get('buyer_phone', '').strip()
+        address = request.form.get('address', '').strip()
+        city = request.form.get('city', '').strip()
+        pincode = request.form.get('pincode', '').strip()
+        payment_method = request.form.get('payment_method', '').strip()
+
+        # Minimal validation
+        if not buyer_name or not buyer_phone or not address or not city or not pincode:
+            flash("Please fill in all required fields (Name, Phone, Address, City, Pincode).")
+            return redirect(url_for('payment', product_id=product_id))
+
+        # In a real system, you would persist this info and process payment.
+        flash("Payment successful! Generating your receipt...")
+        return redirect(url_for('receipt', product_id=product_id))
+    return render_template('payment.html', product=p.to_template(), winning_bid_amount=winning_bid_amount)
+
+# ---------------- Payment Success + Receipt ----------------
+@app.route('/payment_success/<int:product_id>')
+@login_required
+def payment_success(product_id):
+    p = Product.query.get(product_id)
+    if not p:
+        return render_template('error.html', message="Product not found")
+    if current_user.username != p.sold_to_username:
+        flash("Only the winning buyer can access this page")
+        return redirect(url_for('home'))
+    buyer_bid = Bid.query.filter_by(product_id=p.id, buyer_username=current_user.username).order_by(Bid.amount.desc()).first()
+    winning_bid_amount = buyer_bid.amount if buyer_bid else p.price
+    return render_template('payment_success.html', product=p.to_template(), winning_bid_amount=winning_bid_amount)
+
+
+@app.route('/payment_dummy/<int:product_id>')
+@login_required
+def payment_dummy(product_id):
+    p = Product.query.get(product_id)
+    if not p:
+        return render_template('error.html', message="Product not found")
+    if current_user.username != p.sold_to_username:
+        flash("Only the winning buyer can access this page")
+        return redirect(url_for('home'))
+    buyer_bid = Bid.query.filter_by(product_id=p.id, buyer_username=current_user.username).order_by(Bid.amount.desc()).first()
+    winning_bid_amount = buyer_bid.amount if buyer_bid else p.price
+    return render_template('payment_dummy.html', product=p.to_template(), winning_bid_amount=winning_bid_amount)
+
+@app.route('/receipt/<int:product_id>')
+@login_required
+def receipt(product_id):
+    p = Product.query.get(product_id)
+    if not p:
+        return render_template('error.html', message="Product not found")
+    if current_user.username != p.sold_to_username:
+        flash("Only the winning buyer can download this receipt")
+        return redirect(url_for('home'))
+    # Determine original price and buyer's bid
+    original_price = p.price
+    buyer_bid = Bid.query.filter_by(product_id=p.id, buyer_username=current_user.username).order_by(Bid.amount.desc()).first()
+    winning_bid_amount = buyer_bid.amount if buyer_bid else p.price
+    # Try PDF generation
+    if HAS_REPORTLAB:
+        buffer = io.BytesIO()
+        c = canvas.Canvas(buffer, pagesize=A4)
+        width, height = A4
+        y = height - 50
+        c.setFont("Helvetica-Bold", 16)
+        c.drawString(50, y, "Payment Receipt")
+        y -= 30
+        c.setFont("Helvetica", 12)
+        c.drawString(50, y, f"Product: {p.name}")
+        y -= 20
+        c.drawString(50, y, f"Buyer: {current_user.username}")
+        y -= 20
+        c.drawString(50, y, f"Seller: {p.seller_username}")
+        y -= 20
+        c.drawString(50, y, f"Original Price: â‚¹{original_price}")
+        y -= 20
+        c.drawString(50, y, f"Bid Amount: â‚¹{winning_bid_amount}")
+        y -= 20
+        c.drawString(50, y, f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+        c.showPage()
+        c.save()
+        buffer.seek(0)
+        return send_file(buffer, as_attachment=True, download_name=f"receipt_{p.id}.pdf", mimetype='application/pdf')
+    else:
+        # Fallback: serve a simple text receipt
+        content = (
+            f"Receipt\n"
+            f"Product: {p.name}\n"
+            f"Buyer: {current_user.username}\n"
+            f"Seller: {p.seller_username}\n"
+            f"Original Price: â‚¹{original_price}\n"
+            f"Bid Amount: â‚¹{winning_bid_amount}\n"
+            f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n"
+        )
+        return send_file(io.BytesIO(content.encode('utf-8')), as_attachment=True, download_name=f"receipt_{p.id}.txt", mimetype='text/plain')
+
+# ---------------- Admin Dashboard ----------------
+@app.route('/admin')
+def admin_dashboard():
+    if not session.get('is_admin'):
+        flash("Admin login required")
+        return redirect(url_for('admin_login'))
+    all_products = [p.to_template() for p in Product.query.order_by(Product.created_at.desc()).all()]
+    admin_notes = [n.to_template() for n in Notification.query.filter_by(username=session.get('username')).order_by(Notification.created_at.desc()).all()]
+    return render_template('admin_dashboard.html', products=all_products, notifications=admin_notes)
+
+# ---------------- Admin Edit ----------------
+@app.route('/admin_edit/<int:product_id>', methods=['GET','POST'])
+def admin_edit(product_id):
+    if not session.get('is_admin'):
+        flash("Admin login required")
+        return redirect(url_for('admin_login'))
+    p = Product.query.get(product_id)
+    if not p:
+        return render_template('error.html', message="Product not found")
+    if request.method=='POST':
+        p.name = request.form['name']
+        p.description = request.form['description']
+        p.price = float(request.form['price'])
+        db.session.commit()
+        flash("Product updated successfully")
+        return redirect(url_for('admin_dashboard'))
+    return render_template('admin_edit.html', product=p.to_template())
+
+# ---------------- Admin Delete ----------------
+@app.route('/admin_delete/<int:product_id>')
+def admin_delete(product_id):
+    if not session.get('is_admin'):
+        flash("Admin login required")
+        return redirect(url_for('admin_login'))
+    p = Product.query.get(product_id)
+    if p:
+        db.session.delete(p)
+        db.session.commit()
+    flash("Product deleted")
+    return redirect(url_for('admin_dashboard'))
+
+# ---------------- Main ----------------
+if __name__ == '__main__':
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    # init db
+    with app.app_context():
+        db.init_app(app)
+        db.create_all()
+        # seed admin if not exists
+        if not User.query.filter_by(username='admin').first():
+            admin = User(username='admin', is_admin=True)
+            admin.set_password('admin')
+            db.session.add(admin)
+            db.session.commit()
+    app.run(debug=True)
+
+>>>>>>> 3534d9099df86d8e3d7c90c8743165a809469239

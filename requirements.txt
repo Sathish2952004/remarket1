@@ -1,6 +1,15 @@
+<<<<<<< HEAD
 Flask
 Flask-SQLAlchemy
 Werkzeug
 Flask-Login
 reportlab
 Pillow
+=======
+Flask
+Flask-SQLAlchemy
+Werkzeug
+Flask-Login
+reportlab
+Pillow
+>>>>>>> 3534d9099df86d8e3d7c90c8743165a809469239

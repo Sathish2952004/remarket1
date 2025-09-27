@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -55,3 +56,62 @@ function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
 </script>
 </body>
 </html>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Re-Pazar</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- Sidebar -->
+<div id="mySidebar" class="sidebar">
+  <span class="closebtn" onclick="closeNav()">&times;</span>
+  <a href="{{ url_for('home') }}">🏠 Home</a>
+  <a href="{{ url_for('about') }}">ℹ️ About</a>
+  <a href="{{ url_for('sell') }}">💰 Sell</a>
+  <a href="{{ url_for('buy', product_id=0) }}">🛒 Buy</a>
+
+  {% if session.get('is_admin') %}
+    <a href="{{ url_for('admin_dashboard') }}">🛠 Admin Dashboard</a>
+    <a href="{{ url_for('logout') }}">🔓 Logout</a>
+  {% elif session.get('username') %}
+    <a href="{{ url_for('notification_page') }}">🔔 Notifications</a>
+    <a href="{{ url_for('logout') }}">🔓 Logout</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">🔑 Login</a>
+    <a href="{{ url_for('admin_login') }}">🛠 Admin Login</a>
+  {% endif %}
+</div>
+
+<!-- Header -->
+<header>
+  <div class="menu" onclick="openNav()">&#9776;</div>
+  <div class="logo-container"><div class="logo-text">ReMarket</div></div>
+  <div class="search-box"><input type="text" placeholder="Search products..."></div>
+</header>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-messages">
+      {% for msg in messages %}
+        <p>{{ msg }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer>&copy; 2025 Re-Pazar</footer>
+
+<script>
+function openNav() { document.getElementById("mySidebar").style.width = "250px"; }
+function closeNav() { document.getElementById("mySidebar").style.width = "0"; }
+</script>
+</body>
+</html>
+>>>>>>> 3534d9099df86d8e3d7c90c8743165a809469239
