@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="admin-container">
+  <h2>Dummy Payment</h2>
+  <p>This is a dummy payment page for <strong>{{ product.name }}</strong>.</p>
+  <p>Original Price: ₹{{ product.price }}</p>
+  <p>Your Bid: ₹{{ winning_bid_amount }}</p>
+  <div style="margin-top:16px;">
+    <a class="hero-btn" href="{{ url_for('payment_success', product_id=product.id) }}">Simulate Successful Payment</a>
+    <a class="hero-btn" href="{{ url_for('product_detail', product_id=product.id) }}" style="margin-left:8px;">Back to Product</a>
+  </div>
+</section>
+
+{% endblock %}

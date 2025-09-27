@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="hero">
+  <div class="auto-scroll">
+      <span>🔥 New Arrivals • ♻️ Secondhand Products • Best Deals • Reuse & Resell • Shop Now •</span>
+  </div>
+  <h1>Secondhand Product Marketplace</h1>
+  <p>(Reuse / Resell)</p>
+  <div class="hero-buttons">
+      <a href="{{ url_for('sell') }}" class="hero-btn">Sell Product</a>
+      <a href="{{ url_for('buy_list') }}" class="hero-btn">Buy Product</a>
+      <a href="{{ url_for('seller_dashboard') }}" class="hero-btn">Seller Dashboard</a>
+  </div>
+</section>
+
+<section class="products-section">
+  <h2>Available Products</h2>
+  <div class="products-grid">
+      {% for product in products %}
+      <div class="product-card">
+          <a href="{{ url_for('product_detail', product_id=product.id) }}">
+              {% if product.images %}
+              <img src="{{ url_for('static', filename='uploads/' ~ product.images[0]) }}" alt="{{ product.name }}">
+              {% endif %}
+              {% if product.sold_to %}
+              <div class="sold-badge">Sold</div>
+              {% endif %}
+              <h3>{{ product.name }}</h3>
+              <p>₹{{ product.price }}</p>
+          </a>
+      </div>
+      {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

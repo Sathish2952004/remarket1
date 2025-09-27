@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="products-section">
+  <h2>Available Products to Buy</h2>
+  <div class="products-grid">
+      {% for product in products %}
+      {% if not product.sold_to %}
+      <div class="product-card">
+          <a href="{{ url_for('product_detail', product_id=product.id) }}">
+              {% if product.images %}
+              <img src="{{ url_for('static', filename='uploads/' ~ product.images[0]) }}" alt="{{ product.name }}">
+              {% endif %}
+              <h3>{{ product.name }}</h3>
+              <p>₹{{ product.price }}</p>
+              <p>Seller: <strong>{{ product.seller }}</strong></p>
+              {% if user_bid_map and user_bid_map.get(product.id) %}
+                <p>Your Bid: ₹{{ user_bid_map.get(product.id) }}</p>
+              {% endif %}
+          </a>
+          {% if session.get('username') != product.seller %}
+            <form action="{{ url_for('buy', product_id=product.id) }}" method="POST">
+                <input type="number" name="bid" placeholder="Enter your bid" min="{{ product.price }}" required>
+                <button type="submit">Place Bid</button>
+            </form>
+          {% else %}
+            <p><em>You are the seller. Bidding disabled.</em></p>
+          {% endif %}
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% if products|selectattr("sold_to", "equalto", None)|list|length == 0 %}
+          <p style="text-align:center; width:100%; margin-top:20px;">No products available for now.</p>
+      {% endif %}
+  </div>
+</section>
+
+{% endblock %}

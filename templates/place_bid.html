@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Place Bid for {{ product.name }}</h2>
+<p>Price: ₹{{ product.price }}</p>
+<form method="POST">
+    <label>Your Bid Amount:</label>
+    <input type="number" name="bid" required>
+    <button type="submit">Place Bid</button>
+</form>
+{% endblock %}

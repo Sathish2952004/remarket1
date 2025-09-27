@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="admin-container">
+  <h2>Payment Successful</h2>
+  <p>Thank you for your purchase of <strong>{{ product.name }}</strong>.</p>
+  <p>Original Price: ₹{{ product.price }}</p>
+  <p>Your Bid: ₹{{ winning_bid_amount }}</p>
+  <div style="margin-top:16px;">
+    <a class="hero-btn" href="{{ url_for('receipt', product_id=product.id) }}">Download Receipt</a>
+    <a class="hero-btn" href="{{ url_for('receipt_modern', product_id=product.id) }}" style="margin-left:8px;">Download Modern Receipt</a>
+    <a class="hero-btn" href="{{ url_for('home') }}" style="margin-left:8px;">Back to Home</a>
+  </div>
+</section>
+
+{% endblock %}

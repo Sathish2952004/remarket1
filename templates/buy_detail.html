@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="product-detail-container">
+  <div class="product-images">
+      {% for img in product.images %}
+      <img src="{{ url_for('static', filename='uploads/' ~ img) }}" alt="{{ product.name }}">
+      {% endfor %}
+  </div>
+
+  <div class="product-info">
+      <h2>{{ product.name }}</h2>
+      <p>{{ product.description }}</p>
+      <p class="price">₹{{ product.price }}</p>
+
+      {% if session['username'] == product.sold_to %}
+          <a href="{{ url_for('chat', buyer=session['username'], seller=product.seller) }}" class="chat-btn">Chat with Seller</a>
+          <a href="{{ url_for('payment', product_id=product.id) }}" class="chat-btn">Buy Now</a>
+      {% endif %}
+  </div>
+</div>
+
+{% endblock %}

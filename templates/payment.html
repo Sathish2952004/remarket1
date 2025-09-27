@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<form method="POST">
+  <h2>Payment for {{ product.name }}</h2>
+  <p>Original Price: ₹{{ product.price }}</p>
+  <p>Your Bid: ₹{{ winning_bid_amount }}</p>
+
+  <hr style="margin:16px 0;">
+  <h3 style="margin-bottom:12px; color:#ff5722;">Buyer Information</h3>
+
+  <label for="buyer_name">Full Name *</label>
+  <input id="buyer_name" name="buyer_name" type="text" placeholder="Enter your full name" required>
+
+  <label for="buyer_email">Email</label>
+  <input id="buyer_email" name="buyer_email" type="email" placeholder="Enter your email (optional)">
+
+  <label for="buyer_phone">Phone Number *</label>
+  <input id="buyer_phone" name="buyer_phone" type="tel" placeholder="Enter your phone" pattern="[0-9\-\+ ]{7,15}" required>
+
+  <label for="address">Address *</label>
+  <textarea id="address" name="address" rows="3" placeholder="Street address" required></textarea>
+
+  <label for="city">City *</label>
+  <input id="city" name="city" type="text" placeholder="City" required>
+
+  <label for="pincode">Pincode *</label>
+  <input id="pincode" name="pincode" type="text" placeholder="Pincode" pattern="[0-9]{4,10}" required>
+
+  <label for="payment_method">Payment Method</label>
+  <select id="payment_method" name="payment_method">
+    <option value="card">Credit/Debit Card</option>
+    <option value="upi">UPI</option>
+    <option value="cod">Cash on Delivery</option>
+  </select>
+
+  <button type="submit">Pay & Get Receipt</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="products-section">
+  <h2>Search Results{% if q %} for "{{ q }}"{% endif %}</h2>
+  {% if products and products|length > 0 %}
+  <div class="products-grid">
+      {% for product in products %}
+      <div class="product-card">
+          <a href="{{ url_for('product_detail', product_id=product.id) }}">
+              {% if product.images %}
+              <img src="{{ url_for('static', filename='uploads/' ~ product.images[0]) }}" alt="{{ product.name }}">
+              {% endif %}
+              <h3>{{ product.name }}</h3>
+              <p>₹{{ product.price }}</p>
+              {% if user_bid_map and user_bid_map.get(product.id) %}
+                <p>Your Bid: ₹{{ user_bid_map.get(product.id) }}</p>
+              {% endif %}
+          </a>
+      </div>
+      {% endfor %}
+  </div>
+  {% else %}
+    <p style="text-align:center; margin-top:20px;">Currently not available.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="products-section">
+  <h2>Your Chats</h2>
+  {% if conversations and conversations|length > 0 %}
+    <div class="products-grid">
+      {% for conv in conversations %}
+      <div class="product-card" style="text-align:left;">
+        <h3>Chat with @{{ conv.other_user }}</h3>
+        <p class="meta">Last: {{ conv.last_time }}</p>
+        <p class="your-bid" style="opacity:0.9;">{{ conv.last_message }}</p>
+        <div style="margin-top:8px; text-align:right;">
+          <a class="hero-btn" href="{{ url_for('chat', buyer=session.get('username'), seller=conv.other_user) }}">Open Chat</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="text-align:center;">No chats yet. Start a conversation from a product page.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

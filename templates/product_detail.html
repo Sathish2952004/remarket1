@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="product-detail-container">
+  <div class="product-images" id="productImages">
+    {% for img in product.images %}
+      <img src="{{ url_for('static', filename='uploads/' ~ img) }}" alt="{{ product.name }}">
+    {% endfor %}
+  </div>
+  <div class="carousel-controls">
+    <button type="button" class="carousel-btn prev" aria-label="Previous image">&#10094; Prev</button>
+    <button type="button" class="carousel-btn next" aria-label="Next image">Next &#10095;</button>
+  </div>
+  <div class="product-info">
+    <h2>{{ product.name }}</h2>
+    <p>{{ product.description }}</p>
+    <p class="price">₹{{ product.price }}</p>
+    <p>Seller: <strong>{{ product.seller }}</strong></p>
+    {% if user_bid_amount %}
+      <p>Your Bid: ₹{{ user_bid_amount }}</p>
+    {% endif %}
+
+    {% if not product.sold_to %}
+      {% if session.get('username') != product.seller %}
+        <form method="POST" action="{{ url_for('buy', product_id=product.id) }}">
+          <label>Place Your Bid:</label>
+          <input type="number" name="bid" min="{{ product.price }}" required>
+          <button type="submit">Bid</button>
+        </form>
+      {% else %}
+        <p><em>You are the seller. Bidding is disabled.</em></p>
+      {% endif %}
+    {% else %}
+      {% if session.get('username') and product.sold_to == session.get('username') %}
+        <p>Sold to You</p>
+        <a href="{{ url_for('payment', product_id=product.id) }}" class="hero-btn">Pay Now</a>
+        <a href="{{ url_for('payment_dummy', product_id=product.id) }}" class="hero-btn" style="margin-left:8px;">Dummy Pay</a>
+      {% else %}
+        <p>Sold</p>
+      {% endif %}
+    {% endif %}
+
+    {% if session.get('username') %}
+    <a href="{{ url_for('chat', buyer=session.get('username'), seller=product.seller) }}" class="chat-btn">Chat with Seller</a>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  (function(){
+    const container = document.getElementById('productImages');
+    if(!container) return;
+    const prev = document.querySelector('.carousel-controls .carousel-btn.prev');
+    const next = document.querySelector('.carousel-controls .carousel-btn.next');
+    const images = Array.from(container.querySelectorAll('img'));
+    if (images.length === 0) return;
+
+    // Hide/show images instead of scrolling
+    let idx = 0;
+    function show(i){
+      idx = Math.max(0, Math.min(i, images.length - 1));
+      images.forEach((img, k) => {
+        img.style.display = (k === idx) ? 'block' : 'none';
+      });
+      updateButtons();
+    }
+    function updateButtons(){
+      if (!prev || !next) return;
+      prev.disabled = (idx === 0);
+      next.disabled = (idx === images.length - 1);
+    }
+
+    // Init
+    show(0);
+
+    prev && prev.addEventListener('click', function(){ show(idx - 1); });
+    next && next.addEventListener('click', function(){ show(idx + 1); });
+  })();
+  </script>
+
+{% endblock %}

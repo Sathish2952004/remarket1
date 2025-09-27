@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .receipt-card { max-width: 720px; margin: 20px auto; background:#fff; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.12); overflow:hidden; }
+  .receipt-header { background:#ff5722; color:#fff; padding:18px 22px; display:flex; justify-content:space-between; align-items:center; }
+  .receipt-title { font-size:20px; font-weight:800; }
+  .receipt-body { padding:20px 22px; }
+  .receipt-row { display:flex; justify-content:space-between; margin-bottom:10px; }
+  .receipt-label { color:#555; font-weight:700; }
+  .receipt-value { color:#111; font-weight:700; }
+  .receipt-footer { padding:14px 22px; color:#666; font-size:13px; border-top:1px solid #eee; }
+  .receipt-actions { text-align:right; padding:14px 22px; }
+  .print-btn { background:#ff5722; color:#fff; border:none; padding:10px 16px; border-radius:22px; font-weight:800; cursor:pointer; }
+  @media(max-width:768px){ .receipt-row{flex-direction:column; gap:4px;} .receipt-actions{text-align:center;} }
+</style>
+
+<div class="receipt-card">
+  <div class="receipt-header">
+    <div class="receipt-title">Re-Pazar • Receipt</div>
+    <div>{{ (now() if now else '') }}</div>
+  </div>
+  <div class="receipt-body">
+    <div class="receipt-row"><div class="receipt-label">Product</div><div class="receipt-value">{{ product.name }}</div></div>
+    <div class="receipt-row"><div class="receipt-label">Buyer</div><div class="receipt-value">{{ session.get('username') }}</div></div>
+    <div class="receipt-row"><div class="receipt-label">Seller</div><div class="receipt-value">{{ product.seller }}</div></div>
+    <div class="receipt-row"><div class="receipt-label">Original Price</div><div class="receipt-value">₹{{ original_price }}</div></div>
+    <div class="receipt-row"><div class="receipt-label">Winning Bid</div><div class="receipt-value">₹{{ winning_bid_amount }}</div></div>
+  </div>
+  <div class="receipt-footer">Thank you for shopping with Re-Pazar</div>
+  <div class="receipt-actions">
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+{% endblock %}

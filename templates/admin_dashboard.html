@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="admin-container">
+  <h2>Admin Dashboard</h2>
+
+  <h3>Products</h3>
+  <table class="admin-table">
+    <tr>
+      <th>ID</th><th>Name</th><th>Price</th><th>Seller</th><th>Highest Bidder</th><th>Highest Bid</th><th>Actions</th>
+    </tr>
+    {% for product in products %}
+    <tr>
+      <td>{{ product.id }}</td>
+      <td>{{ product.name }}</td>
+      <td>₹{{ product.price }}</td>
+      <td>{{ product.seller }}</td>
+      <td>{{ product.highest_bidder or '-' }}</td>
+      <td>{% if product.highest_bid %}₹{{ product.highest_bid }}{% else %}-{% endif %}</td>
+      <td>
+        <a href="{{ url_for('admin_edit', product_id=product.id) }}">Edit</a> |
+        <a href="{{ url_for('admin_delete', product_id=product.id) }}">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% endblock %}

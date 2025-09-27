@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="admin-container">
+  <h2>Seller Dashboard</h2>
+  <p>Total Products: {{ total_products }}</p>
+  <p>Sold Products: {{ sold_products }}</p>
+  <p>Pending Bids: {{ pending_bids }}</p>
+
+  {% for product in products %}
+  <div class="product-grid">
+    <h3>{{ product.name }} - ₹{{ product.price }}</h3>
+    <p>{{ product.description }}</p>
+    {% if product.images %}
+      <img src="{{ url_for('static', filename='uploads/' ~ product.images[0]) }}" alt="{{ product.name }}" width="120">
+    {% endif %}
+    
+    <p>Bids:</p>
+    <ul>
+      {% for bid in product.bids %}
+        <li>
+          {{ bid.buyer }}: ₹{{ bid.bid }} ({{ bid.time }})
+          {% if not product.sold_to %}
+          <a href="{{ url_for('accept_bid', product_id=product.id, buyer=bid.buyer) }}">Accept</a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    
+    {% if product.sold_to %}
+      <p>Sold to: {{ product.sold_to }}</p>
+      <a href="{{ url_for('seller_receipt', product_id=product.id) }}">View Payment Receipt</a>
+    {% endif %}
+  </div>
+  <hr>
+  {% endfor %}
+</section>
+
+{% endblock %}
